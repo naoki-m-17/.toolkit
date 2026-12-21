@@ -44,5 +44,6 @@ alias main='git switch main'
 alias dev='git switch develop'
 alias f='git fetch'
 alias pull='git pull'
+alias reset='git reset HEAD^'
 # cd（.） を維持しつつ、~/src 配下のプロジェクトへ直アクセス可能にする
 export CDPATH=".:$HOME/src"

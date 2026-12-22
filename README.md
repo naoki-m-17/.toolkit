@@ -44,6 +44,7 @@ Gemini CLI が Node を必要としていて、インストール先に悩んだ
         │   │   ├── brew-node-guard.zsh  # brew への Node 混入を防ぐガード
         │   │   └── terminal-ui.zsh      # Git詳細ステータスUI
         │   ├── bin/        # PATH に通す実行ファイル（引数を付けて叩くコマンド）
+        │   │   └── pushover             # Pushover で iPhone / Apple Watch に通知（認証情報は ~/.secrets/pushover.env）
         │   ├── libexec/    # bin や zsh の関数から呼ぶ補助スクリプト・データ（直接は叩かない）
         │   ├── llm-context/ # LLM に渡すためのグローバルコンテキスト
         │   │   └── GEMINI.md

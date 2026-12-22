@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# ==========================================
+# pushover: Pushover で iPhone（Apple Watch）に通知を送る
+#
+# [使い方]
+#   pushover <アプリ名> "タイトル" "本文"
+#   例: pushover mtg "5分前" "14:00 定例MTG"
+#   priority は送らない（Pushover 側で 0 = 普通 として届く）
+#
+# [認証情報]
+# ~/.secrets/pushover.env から読む（リポジトリには置かない）。
+#   PO_USER=<User Key>             通知の宛先（自分のアカウント）。全アプリ共通
+#   PO_TOKEN_<アプリ名>=<API Token>  送信元アプリごと。アプリ名は大文字（mtg → PO_TOKEN_MTG）
+# ==========================================
+
+set -euo pipefail
+
+ENV_FILE="$HOME/.secrets/pushover.env"
+API_URL="https://api.pushover.net/1/messages.json"
+
+usage() {
+  echo "Usage: pushover <アプリ名> \"タイトル\" \"本文\"" >&2
+  exit 1
+}
+
+[[ $# -eq 3 ]] || usage
+
+app="$1"
+title="$2"
+message="$3"
+
+# アプリ名は小文字英数字とアンダースコアだけ（変数名 PO_TOKEN_<アプリ名> に使うため）
+[[ "$app" =~ ^[a-z0-9_]+$ ]] || { echo "pushover: アプリ名は小文字英数字とアンダースコアだけです: $app" >&2; exit 1; }
+[[ -f "$ENV_FILE" ]] || { echo "pushover: 認証情報のファイルがありません: $ENV_FILE" >&2; exit 1; }
+
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+
+# mtg → PO_TOKEN_MTG
+var="PO_TOKEN_$(printf '%s' "$app" | tr '[:lower:]' '[:upper:]')"
+token="${!var:-}"
+[[ -n "$token" ]] || { echo "pushover: $ENV_FILE に $var がありません" >&2; exit 1; }
+[[ -n "${PO_USER:-}" ]] || { echo "pushover: $ENV_FILE に PO_USER がありません" >&2; exit 1; }
+
+# 値が @ や < で始まってもファイルとして読まないよう、-F ではなく --form-string で送る
+if ! response="$(curl -sS --fail-with-body --max-time 10 \
+  --form-string "token=$token" \
+  --form-string "user=$PO_USER" \
+  --form-string "title=$title" \
+  --form-string "message=$message" \
+  "$API_URL")"; then
+  echo "pushover: 送信に失敗しました: $response" >&2
+  exit 1
+fi

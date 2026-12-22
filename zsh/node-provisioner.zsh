@@ -11,6 +11,9 @@
 # 3. パッケージマネージャ(pnpm)の有効化と実行パスの保証
 # ==========================================
 
+# fnm が入っていない環境では何もしない
+(( $+commands[fnm] )) || return 0
+
 # Corepackの自動ダウンロードを許可 (fnm初期化より前)
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 # fnm の Node 格納先（fnm初期化より前）
